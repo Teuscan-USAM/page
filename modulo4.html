@@ -103,6 +103,39 @@ select * from sec_solicitud_quirurgica ssq where ssq.id = 0000;
 select * from sec_solicitud_quirurgica_procedimiento ssqp where ssqp.id_solicitud_quirurgica = 0000;</code></pre>
 </div>
 <div class="case-card">
+<p class="eyebrow">Consulta de soporte</p>
+<h2>El paciente cuenta con Solicitudes Quirúrgicas activas</h2>
+<p class="intro">Ejecuta esta consulta para revisar las solicitudes quirúrgicas activas del expediente e identificar el estado y el área de atención. Sustituye <code>1083959</code> por el identificador del expediente que necesitas consultar.</p>
+
+<h3>Consulta</h3>
+<pre><code>SELECT
+    sq.id AS solicitud,
+    hc.id AS historial_clinico,
+    sq.id_expediente,
+    sq.id_estado_solicitud_quirurgica AS id_estado,
+    es.nombre AS estado,
+    aa.id AS id_area_atencion,
+    aa.nombre AS area_atencion,
+    sq.fecha_hora_registro,
+    sq.observaciones
+FROM sec_solicitud_quirurgica sq
+INNER JOIN sec_historial_clinico hc
+    ON hc.id = sq.id_historial_clinico
+INNER JOIN mnt_aten_area_mod_estab sub
+    ON sub.id = hc.idsubservicio
+INNER JOIN mnt_area_mod_estab ame
+    ON ame.id = sub.id_area_mod_estab
+INNER JOIN ctl_area_atencion aa
+    ON aa.id = ame.id_area_atencion
+LEFT JOIN ctl_estado_solicitud_quirurgica es
+    ON es.id = sq.id_estado_solicitud_quirurgica
+WHERE sq.id_expediente = 1083959
+  AND sq.id_estado_solicitud_quirurgica IN (1, 2, 3, 4, 10)
+  AND aa.id IN (2, 3, 8)
+ORDER BY sq.fecha_hora_registro DESC;</code></pre>
+<p>La consulta muestra primero las solicitudes más recientes. Los estados <code>1, 2, 3, 4, 10</code> y las áreas de atención <code>2, 3, 8</code> corresponden a los filtros indicados para este mensaje.</p>
+</div>
+<div class="case-card">
 <p class="eyebrow">Casos especiales</p>
 <h2>Quitar bloqueo a usuario en el SIS</h2>
 <p class="intro">Confirma el usuario correcto antes de modificar el bloqueo. Sustituye <code>ID_USUARIO</code> por el identificador obtenido en la consulta.</p>
