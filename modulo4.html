@@ -65,6 +65,45 @@ WHERE yrs = 2027
 </div>
 <div class="case-card">
 <p class="eyebrow">Casos resueltos del SIS</p>
+<h2>Hacer que aparezca el formulario 65</h2>
+<p class="intro">Para revisar y destrabar el formulario 65 de la cita, consulta primero el historial clínico y sus formularios asociados. Verifica que el expediente sea el correcto y confirma el <code>id_historial_clinico</code> antes de modificar datos.</p>
+
+<h3>1. Revisar el historial clínico y sus formularios</h3>
+<pre><code>SELECT
+    hc.id AS id_historial_clinico,
+    hc.id_cita_dia,
+    hc.id_estado_historia_clinica,
+    hc.id_formulario,
+    fpc.id AS id_fpc,
+    fpc.id_formulario AS fpc_formulario,
+    fpc.estado
+FROM sec_historial_clinico AS hc
+JOIN mnt_expediente AS e
+    ON e.id = hc.id_numero_expediente
+LEFT JOIN sec_formularios_por_consulta AS fpc
+    ON fpc.id_historial_clinico = hc.id
+WHERE e.numero = '5525-20'
+ORDER BY hc.id DESC, fpc.id ASC;</code></pre>
+
+<h3>2. Si ya existe el formulario 65 y tiene <code>estado = true</code></h3>
+<p>Usa el <code>id_historial_clinico</code> confirmado en la consulta:</p>
+<pre><code>UPDATE sec_formularios_por_consulta
+SET estado = false
+WHERE id_historial_clinico = ID_HISTORIAL
+  AND id_formulario = 65;</code></pre>
+
+<h3>3. Si no existe una fila para el formulario 65</h3>
+<p>Inserta la fila solo después de confirmar que no existe para ese historial:</p>
+<pre><code>INSERT INTO sec_formularios_por_consulta (
+    id_historial_clinico,
+    id_formulario,
+    estado
+)
+VALUES (ID_HISTORIAL, 65, false);</code></pre>
+<p><strong>Importante:</strong> reemplaza <code>ID_HISTORIAL</code> por el identificador correcto. Ejecuta solo la acción que corresponda al resultado de la consulta; no insertes una fila si el formulario 65 ya existe.</p>
+</div>
+<div class="case-card">
+<p class="eyebrow">Casos resueltos del SIS</p>
 <h2>Tipo de evaluación en el egreso del paciente o error en alta (Depósito)</h2>
 <p class="intro">Verifica las siguientes tablas. Si el ingreso no está conectado correctamente con el historial clínico, consulta a soporte qué tipo de historial se debe dejar.</p>
 
